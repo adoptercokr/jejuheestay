@@ -67,7 +67,7 @@
     },
     "url": "https://www.jejuheestay.co.kr/",
     "telephone": "010-0000-0000",
-    "priceRange": "₩190,000 ~ ₩210,000",
+    "priceRange": "₩170,000 ~ ₩200,000",
     "checkinTime": "16:00",
     "checkoutTime": "11:00",
     "amenityFeature": [
@@ -125,14 +125,17 @@
     }
 
     /* 캘린더 스타일 */
-    .cal-day { aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.85rem; border-radius: 0.5rem; transition: all 0.15s; }
-    .cal-day.available:hover { background-color: #F3EFEA; cursor: pointer; }
-    .cal-day.booked { background-color: #FEE2E2; color: #DC2626; cursor: not-allowed; text-decoration: line-through; opacity: 0.65; }
-    .cal-day.selected { background-color: #1C1917 !important; color: #ffffff !important; font-weight: 600; }
-    .cal-day.in-range { background-color: #EFE8DF !important; color: #1C1917 !important; border-radius: 0; }
-    .cal-day.range-start { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-    .cal-day.range-end { border-top-left-radius: 0; border-bottom-left-radius: 0; }
-    .cal-day.past { color: #D1D5DB; cursor: not-allowed; }
+    .cal-day { min-height: 3.1rem; padding: 0.25rem 0.1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.8rem; border: 1px solid #EFEAE3; border-radius: 0.375rem; background-color: #FFFFFF; transition: all 0.15s; }
+    @media (min-width: 640px) { .cal-day { min-height: 3.6rem; font-size: 0.85rem; } }
+    .cal-day.available:hover { background-color: #F3EFEA; border-color: #8E6E53; cursor: pointer; }
+    .cal-day.booked { background-color: #E7E5E4; color: #A8A29E; cursor: not-allowed; text-decoration: line-through; border-color: #E7E5E4; }
+    .cal-day.selected { background-color: #1C1917 !important; border-color: #1C1917 !important; color: #ffffff !important; font-weight: 600; }
+    .cal-day.selected .cal-price { color: #E7E5E4 !important; }
+    .cal-day.in-range { background-color: #EFE8DF !important; border-color: #E8E1D9 !important; color: #1C1917 !important; }
+    .cal-day.past { color: #D6D3D1; background-color: #FAFAF9; border-color: #F5F5F4; cursor: not-allowed; }
+    .cal-day.past .cal-price { color: #D6D3D1 !important; }
+    .cal-day.custom-price { border-color: #C7B299; background-color: #FFFBF5; }
+    .cal-price { font-size: 9px; line-height: 1.1; margin-top: 2px; color: #736B63; font-weight: 500; }
 
     /* 구글 번역 기본 프레임/툴팁 완벽 숨김 */
     .goog-te-banner-frame.skiptranslate { display: none !important; }
@@ -452,11 +455,11 @@
         <ul class="space-y-3.5 text-xs text-stone-700">
           <li class="flex justify-between items-center">
             <span class="text-stone-500">평일 (일~목)</span>
-            <span class="text-base font-bold text-brand-dark">190,000원 <span class="font-normal text-[11px] text-stone-400">/ 1박</span></span>
+            <span id="rateWeekdayDisplay" class="text-base font-bold text-brand-dark">170,000원 <span class="font-normal text-[11px] text-stone-400">/ 1박</span></span>
           </li>
           <li class="flex justify-between items-center">
             <span class="text-stone-500">주말 및 공휴일 (금, 토, 공휴일)</span>
-            <span class="text-base font-bold text-brand-dark">210,000원 <span class="font-normal text-[11px] text-stone-400">/ 1박</span></span>
+            <span id="rateWeekendDisplay" class="text-base font-bold text-brand-dark">200,000원 <span class="font-normal text-[11px] text-stone-400">/ 1박</span></span>
           </li>
           <li class="flex justify-between items-center pt-2 text-[11px] text-stone-700 bg-stone-50 p-2.5 rounded-lg border border-stone-200">
             <span>인원 추가 (4인 초과 시)</span>
@@ -525,39 +528,28 @@
         <p class="text-stone-500 text-xs mt-1">달력에서 체크인과 체크아웃 날짜를 클릭해 보세요 (기본 3박 이상)</p>
       </div>
 
-      <!-- 관리자 모드 상태 바 (로그인 시 노출) -->
-      <div id="adminBar" class="hidden mb-6 p-4 bg-stone-900 text-white rounded-2xl border border-stone-700 flex flex-wrap items-center justify-between gap-3 shadow-xl">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <span class="w-3 h-3 rounded-full bg-amber-400 animate-pulse"></span>
-          <span class="font-bold text-xs text-amber-200">🛠️ 관리자 편집 모드</span>
-          <span class="text-xs text-stone-300 bg-stone-800 px-2 py-0.5 rounded-md border border-stone-700">
-            마감 일정: <strong id="adminBookedCount" class="text-amber-300 font-bold">0</strong>개
-          </span>
-          <span id="cloudSyncStatus" class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-            <span>전 기기 실시간 동기화 연결됨</span>
-          </span>
-          <span class="text-[10px] text-stone-400 hidden sm:inline">(날짜 클릭 시 PC·스마트폰 실시간 자동 저장)</span>
-        </div>
+      <!-- 호스트 관리자 모드 상태 바 (staypoolvilla 스타일 - 로그인 시 노출) -->
+      <div id="adminBar" class="hidden mb-6 px-5 py-3.5 bg-brand-dark text-white rounded-2xl border border-stone-800 flex flex-wrap items-center justify-between gap-3 text-xs shadow-lg">
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="forceSaveBookingsToCloud()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-md" title="현재 달력의 모든 마감일정을 클라우드에 영구 보존">
-            <span>☁️ 클라우드 영구 저장</span>
-          </button>
-          <button onclick="openHolidaySettingModal()" class="px-3 py-1.5 bg-rose-700 hover:bg-rose-600 text-white rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-sm">
-            <span>📅 공휴일</span>
-          </button>
-          <button onclick="openPriceSettingModal()" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-sm">
-            <span>⚙️ 요금 설정</span>
-          </button>
-          <button onclick="copyBookedDates()" class="px-3 py-1.5 bg-stone-700 hover:bg-stone-600 text-stone-200 hover:text-white rounded-lg text-xs transition" title="현재 예약 목록을 클립보드로 복사">
-            📋 복사
-          </button>
-          <button onclick="promptImportBookedDates()" class="px-3 py-1.5 bg-stone-700 hover:bg-stone-600 text-stone-200 hover:text-white rounded-lg text-xs transition" title="날짜 목록 직접 붙여넣어 즉시 반영">
-            📥 불러오기
-          </button>
-          <button onclick="logoutAdmin()" class="px-3 py-1.5 bg-red-900 hover:bg-red-800 text-white rounded-lg text-xs font-medium transition">
-            종료
-          </button>
+          <span class="font-semibold text-stone-200 mr-1">관리자 모드:</span>
+          <button type="button" id="adminToolToggle" onclick="setAdminTool('toggle')" class="px-3 py-1.5 rounded-lg bg-white text-brand-dark font-semibold transition">예약 마감 설정</button>
+          <button type="button" id="adminToolPrice" onclick="setAdminTool('price')" class="px-3 py-1.5 rounded-lg border border-white/30 text-white hover:bg-white/10 transition">특정일 요금 수정</button>
+          <span class="text-[11px] text-stone-300 bg-stone-800/80 px-2 py-1 rounded-md border border-stone-700">
+            마감 <strong id="adminBookedCount" class="text-white font-semibold">0</strong>건
+          </span>
+          <span id="cloudSyncStatus" class="text-[11px] text-stone-300 ml-1 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span>실시간 동기화</span>
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="openPriceSettingModal()" class="px-3 py-1.5 rounded-lg bg-[#E8E1D9] text-brand-dark font-semibold hover:bg-white transition">상세 요금 설정</button>
+          <button type="button" onclick="openHolidaySettingModal()" class="px-3 py-1.5 rounded-lg border border-white/30 text-white hover:bg-white/10 transition">공휴일</button>
+          <button type="button" onclick="resetCurrentBooked()" class="px-3 py-1.5 rounded-lg border border-white/30 text-white hover:bg-white/10 transition">마감 전체 해제</button>
+          <button type="button" onclick="forceSaveBookingsToCloud()" class="px-3 py-1.5 rounded-lg border border-white/30 text-white hover:bg-white/10 transition">저장</button>
+          <button type="button" onclick="copyBookedDates()" class="px-2.5 py-1.5 rounded-lg border border-white/25 text-stone-200 hover:bg-white/10 transition" title="예약 목록 복사">복사</button>
+          <button type="button" onclick="promptImportBookedDates()" class="px-2.5 py-1.5 rounded-lg border border-white/25 text-stone-200 hover:bg-white/10 transition" title="예약 목록 불러오기">불러오기</button>
+          <button type="button" onclick="logoutAdmin()" class="px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-600 text-white font-medium transition">종료</button>
         </div>
       </div>
 
@@ -583,15 +575,16 @@
 
           <div id="calendarDays" class="grid grid-cols-7 gap-1 text-center"></div>
 
-          <div class="flex items-center justify-between mt-6 pt-4 border-t border-stone-100 text-[11px] text-stone-500">
-            <div class="flex items-center gap-4">
+          <div class="flex items-center justify-between mt-5 pt-4 border-t border-stone-100 text-[11px] text-stone-500">
+            <div class="flex flex-wrap items-center gap-3.5">
               <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-white border border-stone-300"></span>예약가능</div>
-              <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-red-100 text-red-500 flex items-center justify-center text-[9px] line-through">1</span>예약완료</div>
+              <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-stone-200 border border-stone-300"></span>마감</div>
               <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-brand-dark"></span>선택일</div>
             </div>
-            <!-- 관리자 로그인 버튼 -->
-            <button onclick="promptAdminLogin()" id="btnAdminLogin" class="text-stone-400 hover:text-stone-800 transition flex items-center gap-1 text-[11px]">
-              <span>🔒</span> <span>관리자</span>
+            <!-- 호스트 관리자 로그인 버튼 -->
+            <button type="button" onclick="promptAdminLogin()" id="btnAdminLogin" class="px-3 py-1.5 rounded-lg border border-brand-border bg-white hover:bg-brand-sand text-brand-dark font-medium transition flex items-center gap-1.5 text-[11px]">
+              <svg class="w-3 h-3 stroke-current" fill="none" stroke-width="1.8" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+              <span>호스트 관리자 모드</span>
             </button>
           </div>
         </div>
@@ -981,7 +974,7 @@
   <div class="fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur border-t border-brand-border p-3 px-4 z-40 flex items-center justify-between shadow-lg md:hidden">
     <div>
       <span class="text-[10px] text-stone-400 block">기본 3박 이상 예약</span>
-      <span class="text-sm font-bold text-brand-dark">190,000원~</span>
+      <span id="mobileMinRate" class="text-sm font-bold text-brand-dark">170,000원~</span>
     </div>
     <div class="flex gap-1.5">
       <a href="http://pf.kakao.com/_HCTxiX/chat" target="_blank" class="px-3 py-2 bg-[#FEE500] text-stone-900 font-bold rounded-lg text-xs flex items-center gap-1 shadow-sm">
@@ -1108,6 +1101,21 @@
             <label class="block text-stone-300 font-semibold text-[11px] mb-1">28박 이상 (%)</label>
             <input type="number" id="cfgDisc28" min="0" max="100" class="w-full bg-stone-800 border border-stone-700 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
           </div>
+        </div>
+
+        <!-- 특정 날짜 / 기간 개별 요금 설정 (staypoolvilla 동일 기능) -->
+        <div class="pt-3 border-t border-stone-800">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] text-amber-300 font-bold">■ 특정 날짜 / 기간 개별 요금 설정</span>
+            <button type="button" onclick="clearCustomPrices()" class="text-[11px] text-rose-400 hover:underline">개별요금 전체 초기화</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mb-2">
+            <input id="ovStart" type="date" class="bg-stone-800 border border-stone-700 rounded-lg px-2 py-1.5 text-[11px] text-white">
+            <input id="ovEnd" type="date" class="bg-stone-800 border border-stone-700 rounded-lg px-2 py-1.5 text-[11px] text-white">
+            <input id="ovPrice" type="number" placeholder="요금(원)" class="bg-stone-800 border border-stone-700 rounded-lg px-2 py-1.5 text-[11px] text-white">
+          </div>
+          <button type="button" onclick="addCustomPriceRange()" class="w-full py-2 bg-stone-700 hover:bg-stone-600 text-white text-xs font-semibold rounded-lg mb-2 transition">+ 선택한 날짜/기간에 개별 요금 적용</button>
+          <div id="customPriceList" class="max-h-32 overflow-y-auto bg-stone-800/80 border border-stone-700 rounded-lg divide-y divide-stone-700/60 text-[11px]"></div>
         </div>
       </div>
 
@@ -1386,10 +1394,10 @@
       "2028-12-25": "크리스마스"
     };
 
-    // 기본 설정값 (대표님이 설정창에서 자유롭게 변경 가능)
+    // 기본 설정값 (평일 17만원 / 주말 20만원, 설정창에서 자유롭게 변경 가능)
     const DEFAULT_CONFIG = {
-      weekdayRate: 190000,
-      weekendRate: 210000,
+      weekdayRate: 170000,
+      weekendRate: 200000,
       peakExtra: 20000,
       baseGuests: 4,
       extraGuestFee: 10000,
@@ -1408,17 +1416,68 @@
       '2026-10-15', '2026-10-16', '2026-10-17'
     ];
 
-    // 로컬스토리지에서 설정 및 공휴일 불러오기
-    let stayConfig = Object.assign({}, DEFAULT_CONFIG, JSON.parse(localStorage.getItem('HEESTAY_CONFIG')) || {});
+    // 로컬스토리지에서 설정 및 공휴일 불러오기 (구 기본값 19만/21만 자동 마이그레이션)
+    const CONFIG_VERSION = '2026-12-170-200';
+    let savedConfigRaw = JSON.parse(localStorage.getItem('HEESTAY_CONFIG')) || null;
+    if (localStorage.getItem('HEESTAY_CONFIG_VER') !== CONFIG_VERSION) {
+      if (!savedConfigRaw || (savedConfigRaw.weekdayRate === 190000 && savedConfigRaw.weekendRate === 210000)) {
+        savedConfigRaw = null;
+        localStorage.removeItem('HEESTAY_CONFIG');
+      }
+      localStorage.setItem('HEESTAY_CONFIG_VER', CONFIG_VERSION);
+    }
+    let stayConfig = Object.assign({}, DEFAULT_CONFIG, savedConfigRaw || {});
+    let dailyPrices = JSON.parse(localStorage.getItem('HEESTAY_DAILY_PRICES')) || {};
     let bookedDates = JSON.parse(localStorage.getItem('HEESTAY_BOOKED_DATES')) || DEFAULT_BOOKED;
     let holidays = JSON.parse(localStorage.getItem('HEESTAY_HOLIDAYS')) || Object.assign({}, HOLIDAYS_PRESETS);
 
     let isAdminMode = false;
+    let adminTool = 'toggle'; // 'toggle' | 'price'
     const initialCalendarDate = new Date();
     let currentYear = initialCalendarDate.getFullYear();
     let currentMonth = initialCalendarDate.getMonth();
     let selectedCheckin = null;
     let selectedCheckout = null;
+
+    function fmtMan(p) {
+      if (!p) return '';
+      if (p % 10000 === 0) return `${p / 10000}만`;
+      return `${(p / 10000).toFixed(1)}만`;
+    }
+
+    function getDayPriceInfo(dateStr) {
+      const dt = new Date(dateStr + 'T00:00:00');
+      const dayOfWeek = dt.getDay();
+      const month = dt.getMonth() + 1;
+      const isHolidayToday = Boolean(holidays[dateStr]);
+      const isHolidayEve = isNextDayHolidayOrSunday(dt);
+      const isPeakPeriod = (month === 7 || month === 8) || (holidays[dateStr] && (holidays[dateStr].includes('설') || holidays[dateStr].includes('추석')));
+      const isWeekendDay = (dayOfWeek === 5 || dayOfWeek === 6 || isHolidayToday || isHolidayEve);
+
+      if (dailyPrices && typeof dailyPrices[dateStr] === 'number' && dailyPrices[dateStr] > 0) {
+        return { price: dailyPrices[dateStr], isCustom: true, isWeekendDay, isPeakPeriod };
+      }
+      const base = isWeekendDay ? stayConfig.weekendRate : stayConfig.weekdayRate;
+      const extra = isPeakPeriod ? (stayConfig.peakExtra || 0) : 0;
+      return { price: base + extra, isCustom: false, isWeekendDay, isPeakPeriod };
+    }
+
+    function refreshRateDisplays() {
+      const wd = document.getElementById('rateWeekdayDisplay');
+      const we = document.getElementById('rateWeekendDisplay');
+      const mb = document.getElementById('mobileMinRate');
+      if (wd) wd.innerHTML = `${Number(stayConfig.weekdayRate).toLocaleString()}원 <span class="font-normal text-[11px] text-stone-400">/ 1박</span>`;
+      if (we) we.innerHTML = `${Number(stayConfig.weekendRate).toLocaleString()}원 <span class="font-normal text-[11px] text-stone-400">/ 1박</span>`;
+      if (mb) mb.innerText = `${Number(Math.min(stayConfig.weekdayRate, stayConfig.weekendRate)).toLocaleString()}원~`;
+    }
+
+    function setAdminTool(tool) {
+      adminTool = tool;
+      const tBtn = document.getElementById('adminToolToggle');
+      const pBtn = document.getElementById('adminToolPrice');
+      if (tBtn) tBtn.className = tool === 'toggle' ? 'px-3 py-1.5 rounded-lg bg-white text-brand-dark font-semibold transition' : 'px-3 py-1.5 rounded-lg border border-white/30 text-white hover:bg-white/10 transition';
+      if (pBtn) pBtn.className = tool === 'price' ? 'px-3 py-1.5 rounded-lg bg-white text-brand-dark font-semibold transition' : 'px-3 py-1.5 rounded-lg border border-white/30 text-white hover:bg-white/10 transition';
+    }
 
     // 헤더 스크롤 배경 블러 및 섀도우 효과 (초슬림 패딩 py-1.5는 스크롤 시에도 변형 없이 100% 영구 유지)
     window.addEventListener('scroll', () => {
@@ -1462,34 +1521,42 @@
         dayDiv.className = 'cal-day relative p-1';
         dayDiv.dataset.date = dateStr;
 
-        // 날짜 텍스트 & 공휴일 명칭 표시 엘리먼트
-        let dayHtml = `<span>${day}</span>`;
+        const isPast = thisDate < today;
+        const isBooked = bookedDates.includes(dateStr);
+        const priceInfo = getDayPriceInfo(dateStr);
+
+        // 날짜 텍스트 & 공휴일 명칭 & 일별 요금 표시 (staypoolvilla 스타일)
+        let dayHtml = `<span class="leading-none">${day}</span>`;
         if (holidayName) {
-          dayHtml += `<span class="text-[9px] text-red-600 font-medium block truncate max-w-full leading-none mt-0.5" title="${holidayName}">${holidayName}</span>`;
+          dayHtml += `<span class="text-[8px] text-red-600 font-medium block truncate max-w-full leading-none mt-0.5" title="${holidayName}">${holidayName}</span>`;
         }
+        const subText = isBooked ? '마감' : fmtMan(priceInfo.price);
+        dayHtml += `<span class="cal-price">${subText}</span>`;
         dayDiv.innerHTML = dayHtml;
 
-        // 공휴일 및 주말 색상 지정 (네이버 달력 스타일)
+        if (priceInfo.isCustom && !isBooked && !isPast) {
+          dayDiv.classList.add('custom-price');
+        }
+
+        // 공휴일 및 주말 색상 지정
         if (holidayName || dayOfWeek === 0) {
           dayDiv.classList.add('text-red-500', 'font-semibold');
         } else if (dayOfWeek === 6) {
           dayDiv.classList.add('text-blue-500');
         }
 
-        const isPast = thisDate < today;
-        const isBooked = bookedDates.includes(dateStr);
-
-        // 관리자 모드인 경우
+        // 관리자 모드인 경우 (마감 토글 / 특정일 요금 수정)
         if (isAdminMode) {
           if (isBooked) {
             dayDiv.classList.add('booked');
-            dayDiv.title = '[관리자] 클릭하면 예약 가능으로 변경됩니다';
           } else {
             dayDiv.classList.add('available');
-            dayDiv.title = '[관리자] 클릭하면 예약 완료로 변경됩니다';
           }
+          dayDiv.title = adminTool === 'price'
+            ? `[관리자] 클릭하면 ${dateStr} 개별 요금을 수정합니다`
+            : (isBooked ? '[관리자] 클릭하면 예약 가능으로 변경됩니다' : '[관리자] 클릭하면 마감으로 변경됩니다');
           dayDiv.style.cursor = 'pointer';
-          dayDiv.onclick = () => toggleBookedDate(dateStr);
+          dayDiv.onclick = () => onAdminDateClick(dateStr);
         } else {
           // 일반 고객 모드
           if (isPast) {
@@ -1551,11 +1618,45 @@
       syncBookingsToCloud();
     }
 
-    // 클라우드로 최신 예약 날짜 전송 및 저장
+    // 관리자 모드: 현재 도구에 따라 마감 토글 또는 특정일 요금 수정
+    function onAdminDateClick(dateStr) {
+      if (adminTool === 'price') {
+        const curInfo = getDayPriceInfo(dateStr);
+        const input = prompt(`[${dateStr}] 개별 요금 입력 (원)\n* 빈칸으로 확인 시 개별 요금 삭제(기본 요금 복귀)`, curInfo.price);
+        if (input === null) return;
+        if (input.trim() === '') {
+          delete dailyPrices[dateStr];
+        } else {
+          const num = parseInt(input.replace(/[^0-9]/g, ''), 10);
+          if (!num || num <= 0) {
+            alert('올바른 금액을 입력해 주세요.');
+            return;
+          }
+          dailyPrices[dateStr] = num;
+        }
+        localStorage.setItem('HEESTAY_DAILY_PRICES', JSON.stringify(dailyPrices));
+        renderCalendar();
+        updateSummary();
+        syncBookingsToCloud();
+        return;
+      }
+      toggleBookedDate(dateStr);
+    }
+
+    function resetCurrentBooked() {
+      if (!confirm('달력의 마감 날짜를 모두 해제할까요?')) return;
+      bookedDates = [];
+      localStorage.setItem('HEESTAY_BOOKED_DATES', JSON.stringify(bookedDates));
+      renderCalendar();
+      updateAdminBarCount();
+      syncBookingsToCloud();
+    }
+
+    // 클라우드로 최신 예약 날짜·요금 설정·특정일 개별 요금 전송 및 저장
     async function syncBookingsToCloud() {
       const statusEl = document.getElementById('cloudSyncStatus');
       if (statusEl) {
-        statusEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span><span>클라우드 동기화 중...</span>';
+        statusEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span><span>저장 중...</span>';
       }
       try {
         const res = await fetch('/api/bookings', {
@@ -1563,18 +1664,20 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             password: '1316',
-            bookedDates: bookedDates
+            bookedDates,
+            dailyPrices,
+            config: stayConfig
           })
         });
         if (res.ok) {
           if (statusEl) {
-            statusEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>전 기기 실시간 동기화 완료</span>';
+            statusEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>서버 반영 완료</span>';
           }
         }
       } catch (err) {
         console.warn('클라우드 동기화 지연:', err);
         if (statusEl) {
-          statusEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-stone-400"></span><span>로컬 저장 완료 (온라인 시 자동 반영)</span>';
+          statusEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-stone-400"></span><span>로컬 저장됨</span>';
         }
       }
     }
@@ -1583,7 +1686,7 @@
     async function forceSaveBookingsToCloud() {
       const statusEl = document.getElementById('cloudSyncStatus');
       if (statusEl) {
-        statusEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span><span>영구 저장 처리 중...</span>';
+        statusEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span><span>저장 중...</span>';
       }
       try {
         const res = await fetch('/api/bookings', {
@@ -1591,47 +1694,47 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             password: '1316',
-            bookedDates: bookedDates
+            bookedDates,
+            dailyPrices,
+            config: stayConfig
           })
         });
         if (res.ok) {
           if (statusEl) {
-            statusEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>클라우드 영구 저장 완료</span>';
+            statusEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>서버 반영 완료</span>';
           }
-          alert(`✅ 현재 달력의 총 ${bookedDates.length}개 예약 마감 일정이 영구 클라우드에 안전하게 보존되었습니다!\n\n홈페이지 수정 배포나 캐시 초기화 후에도 설정하신 예약 일정은 절대 사라지지 않고 그대로 유지됩니다.`);
+          alert(`마감 일정 ${bookedDates.length}건과 요금 설정이 클라우드에 저장되었습니다.`);
         } else {
-          alert('클라우드 저장 중 통신 응답이 지연되었습니다. 현재 브라우저에는 안전하게 저장되어 있으니 잠시 후 다시 시도해 주세요.');
+          alert('클라우드 저장 중 응답이 지연되었습니다. 잠시 후 다시 시도해 주세요.');
         }
       } catch (err) {
         alert('네트워크 연결을 확인해 주세요. 로컬에는 정상 저장되어 있습니다.');
       }
     }
 
-    // 클라우드에서 예약 날짜 실시간 불러오기 (데이터 유실 방지 안전 합집합 병합)
+    // 클라우드에서 예약 날짜·요금 설정·특정일 개별 요금 실시간 불러오기
     async function fetchBookingsFromCloud() {
       try {
         const res = await fetch('/api/bookings', { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
           if (data && Array.isArray(data.bookedDates)) {
-            // 로컬스토리지에 사용자가 저장해 둔 기존 날짜 확인
-            const localSaved = JSON.parse(localStorage.getItem('HEESTAY_BOOKED_DATES')) || [];
-            
-            // 데이터 유실 원천 차단: 로컬 데이터와 클라우드 데이터의 안전한 합집합(Union) 병합
-            // 클라우드의 옛날 기본값 때문에 로컬의 예약 확정 일자가 날아가는 현상을 완벽하게 방지합니다.
-            const combined = Array.from(new Set([...localSaved, ...data.bookedDates])).sort();
-            
-            bookedDates = combined;
+            bookedDates = data.bookedDates.slice().sort();
             localStorage.setItem('HEESTAY_BOOKED_DATES', JSON.stringify(bookedDates));
-            renderCalendar();
-            updateAdminBarCount();
-            console.log('클라우드 예약 데이터 동기화 완료:', bookedDates.length, '개 일정');
-
-            // 로컬에 클라우드보다 더 최신/추가된 일정이 있다면 클라우드 스토리지에도 자동 보존!
-            if (combined.length > data.bookedDates.length) {
-              syncBookingsToCloud();
-            }
           }
+          if (data && data.dailyPrices && typeof data.dailyPrices === 'object') {
+            dailyPrices = data.dailyPrices;
+            localStorage.setItem('HEESTAY_DAILY_PRICES', JSON.stringify(dailyPrices));
+          }
+          if (data && data.config && typeof data.config === 'object') {
+            stayConfig = Object.assign({}, DEFAULT_CONFIG, data.config);
+            localStorage.setItem('HEESTAY_CONFIG', JSON.stringify(stayConfig));
+            localStorage.setItem('HEESTAY_CONFIG_VER', CONFIG_VERSION);
+          }
+          refreshRateDisplays();
+          renderCalendar();
+          updateAdminBarCount();
+          updateSummary();
         }
       } catch (e) {
         console.warn('클라우드 불러오기 지연, 로컬 캐시 유지');
@@ -1770,25 +1873,16 @@
       let weekdayCount = 0;
       let weekendCount = 0;
       let peakCount = 0;
+      let baseTotal = 0;
 
       let cur = new Date(d1);
       while (cur < d2) {
-        const dayOfWeek = cur.getDay(); // 0:일, 5:금, 6:토
-        const month = cur.getMonth() + 1;
         const curDateStr = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
-        const isHolidayToday = Boolean(holidays[curDateStr]);
-        const isHolidayEve = isNextDayHolidayOrSunday(cur);
-
-        // 성수기 (7, 8월 또는 명절 연휴)
-        const isPeakPeriod = (month === 7 || month === 8) || (holidays[curDateStr] && (holidays[curDateStr].includes('설') || holidays[curDateStr].includes('추석')));
-        if (isPeakPeriod) peakCount++;
-
-        // 금요일, 토요일 또는 공휴일 전날/공휴일은 주말 요금 적용
-        if (dayOfWeek === 5 || dayOfWeek === 6 || isHolidayToday || isHolidayEve) {
-          weekendCount++;
-        } else {
-          weekdayCount++;
-        }
+        const info = getDayPriceInfo(curDateStr);
+        baseTotal += info.price;
+        if (info.isPeakPeriod && !info.isCustom) peakCount++;
+        if (info.isWeekendDay) weekendCount++;
+        else weekdayCount++;
         cur.setDate(cur.getDate() + 1);
       }
 
@@ -1798,8 +1892,6 @@
       const extraGuests = Math.max(0, guestCount - baseGuests);
       const extraGuestFeePerNight = stayConfig.extraGuestFee || 10000;
       const extraGuestTotal = extraGuests * extraGuestFeePerNight * diffDays;
-
-      const baseTotal = (weekdayCount * stayConfig.weekdayRate) + (weekendCount * stayConfig.weekendRate) + (peakCount * stayConfig.peakExtra);
       const subtotalBeforeDiscount = baseTotal + extraGuestTotal;
 
       // 연박 할인 및 보증금 산정
@@ -1873,7 +1965,8 @@
         document.getElementById('btnAdminLogin').classList.add('hidden');
         renderCalendar();
         updateAdminBarCount();
-        alert('관리자 모드로 전환되었습니다. 달력의 날짜를 클릭하면 [예약완료 ↔ 예약가능] 상태가 즉시 토글됩니다.');
+        setAdminTool('toggle');
+        alert('호스트 관리자 모드로 전환되었습니다.\n상단에서 [예약 마감 설정] 또는 [특정일 요금 수정]을 선택해 달력을 클릭하세요.');
       } else {
         alert('비밀번호가 올바르지 않습니다.');
       }
@@ -1887,6 +1980,62 @@
     }
 
     // 요금 설정 모달 함수
+    function renderCustomPriceList() {
+      const box = document.getElementById('customPriceList');
+      if (!box) return;
+      const entries = Object.entries(dailyPrices || {}).sort((a, b) => a[0].localeCompare(b[0]));
+      if (!entries.length) {
+        box.innerHTML = '<div class="p-3 text-center text-stone-400">등록된 개별 요금이 없습니다 (기본 요금 체계 적용)</div>';
+        return;
+      }
+      box.innerHTML = entries.map(([dt, pr]) => `
+        <div class="px-3 py-1.5 flex items-center justify-between">
+          <span class="font-mono text-stone-300">${dt}</span>
+          <div class="flex items-center gap-2">
+            <strong class="text-amber-300">${Number(pr).toLocaleString()}원</strong>
+            <button type="button" onclick="deleteCustomPrice('${dt}')" class="text-rose-400 hover:text-rose-300">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    function addCustomPriceRange() {
+      const sVal = document.getElementById('ovStart').value;
+      const eVal = document.getElementById('ovEnd').value || sVal;
+      const pr = parseInt(document.getElementById('ovPrice').value, 10);
+      if (!sVal || !pr || pr <= 0) {
+        alert('시작일과 요금을 입력해 주세요.');
+        return;
+      }
+      let cur = new Date(sVal + 'T00:00:00');
+      const end = new Date(eVal + 'T00:00:00');
+      while (cur <= end) {
+        const ds = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+        dailyPrices[ds] = pr;
+        cur.setDate(cur.getDate() + 1);
+      }
+      localStorage.setItem('HEESTAY_DAILY_PRICES', JSON.stringify(dailyPrices));
+      renderCustomPriceList();
+      renderCalendar();
+      updateSummary();
+      syncBookingsToCloud();
+    }
+    function deleteCustomPrice(dt) {
+      delete dailyPrices[dt];
+      localStorage.setItem('HEESTAY_DAILY_PRICES', JSON.stringify(dailyPrices));
+      renderCustomPriceList();
+      renderCalendar();
+      updateSummary();
+      syncBookingsToCloud();
+    }
+    function clearCustomPrices() {
+      if (!confirm('등록된 개별 날짜 요금을 모두 삭제하고 기본 요금으로 되돌릴까요?')) return;
+      dailyPrices = {};
+      localStorage.setItem('HEESTAY_DAILY_PRICES', JSON.stringify(dailyPrices));
+      renderCustomPriceList();
+      renderCalendar();
+      updateSummary();
+      syncBookingsToCloud();
+    }
     function openPriceSettingModal() {
       document.getElementById('cfgWeekday').value = stayConfig.weekdayRate;
       document.getElementById('cfgWeekend').value = stayConfig.weekendRate;
@@ -1900,6 +2049,11 @@
       document.getElementById('cfgDisc7').value = stayConfig.discount7;
       document.getElementById('cfgDisc14').value = stayConfig.discount14 || 15;
       document.getElementById('cfgDisc28').value = stayConfig.discount28;
+      const defaultDate = selectedCheckin || `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-01`;
+      document.getElementById('ovStart').value = defaultDate;
+      document.getElementById('ovEnd').value = defaultDate;
+      document.getElementById('ovPrice').value = '';
+      renderCustomPriceList();
       const modal = document.getElementById('priceSettingModal');
       modal.style.display = 'flex';
       modal.classList.remove('hidden');
@@ -1910,8 +2064,8 @@
       modal.classList.add('hidden');
     }
     function savePriceConfig() {
-      stayConfig.weekdayRate = parseInt(document.getElementById('cfgWeekday').value) || 190000;
-      stayConfig.weekendRate = parseInt(document.getElementById('cfgWeekend').value) || 210000;
+      stayConfig.weekdayRate = parseInt(document.getElementById('cfgWeekday').value) || 170000;
+      stayConfig.weekendRate = parseInt(document.getElementById('cfgWeekend').value) || 200000;
       stayConfig.peakExtra = parseInt(document.getElementById('cfgPeak').value) || 20000;
       stayConfig.baseGuests = parseInt(document.getElementById('cfgBaseGuests').value) || 4;
       stayConfig.extraGuestFee = parseInt(document.getElementById('cfgExtraGuestFee').value) || 10000;
@@ -1924,16 +2078,24 @@
       stayConfig.discount28 = parseInt(document.getElementById('cfgDisc28').value) || 20;
 
       localStorage.setItem('HEESTAY_CONFIG', JSON.stringify(stayConfig));
+      localStorage.setItem('HEESTAY_CONFIG_VER', CONFIG_VERSION);
+      refreshRateDisplays();
       closePriceSettingModal();
+      renderCalendar();
       updateSummary();
-      alert('숙박 요금, 인원 추가료 및 보증금 설정이 안전하게 저장되었습니다!');
+      syncBookingsToCloud();
+      alert('숙박 요금, 인원 추가료 및 보증금 설정이 저장 및 클라우드에 반영되었습니다.');
     }
     function resetDefaultConfig() {
-      if (confirm('모든 요금과 보증금을 기본값으로 복원하시겠습니까?')) {
+      if (confirm('모든 요금과 보증금을 기본값(평일 17만 / 주말 20만)으로 복원하시겠습니까?')) {
         stayConfig = { ...DEFAULT_CONFIG };
         localStorage.setItem('HEESTAY_CONFIG', JSON.stringify(stayConfig));
+        localStorage.setItem('HEESTAY_CONFIG_VER', CONFIG_VERSION);
+        refreshRateDisplays();
         openPriceSettingModal();
+        renderCalendar();
         updateSummary();
+        syncBookingsToCloud();
       }
     }
 
@@ -2593,6 +2755,7 @@
 
     // 초기 실행
     initLanguageState();
+    refreshRateDisplays();
     renderCalendar();
       initMainGallery();
       startPoolSlideTimer();
